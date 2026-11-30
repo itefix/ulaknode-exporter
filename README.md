@@ -15,13 +15,18 @@ The exporter reads the `ulak_logs` and `ulak_mail` volumes that the main
 `ulaknode` container creates on first run, so start `ulaknode` first. Both
 volumes are mounted read-only.
 
+Keep `nocopy` on the mail volume. Without it, Docker copies the ownership of
+this image's `/var/mail` onto a mail volume that is still empty, and
+`ulaknode` can then no longer deliver mail (it stays `deferred`). If that has
+happened, restart `ulaknode` to reset the ownership.
+
 ```bash
 docker run -d \
   --name ulaknode-exporter \
   --restart unless-stopped \
   -p 9101:9101 \
   -v ulak_logs:/var/log:ro \
-  -v ulak_mail:/var/mail:ro \
+  -v ulak_mail:/var/mail:ro,nocopy \
   ghcr.io/itefix/ulaknode-exporter:latest
 
 curl http://localhost:9101/metrics
@@ -37,7 +42,7 @@ services:
     restart: unless-stopped
     volumes:
       - ulak_logs:/var/log:ro
-      - ulak_mail:/var/mail:ro
+      - ulak_mail:/var/mail:ro,nocopy
     ports:
       - "9101:9101"
 

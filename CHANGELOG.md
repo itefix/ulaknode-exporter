@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+- Fixed the documented setup being able to stop mail delivery: mounting the
+  mail volume while it was still empty let Docker change the ownership of
+  `/var/mail`. The README and Compose file now mount it with `nocopy`. Existing
+  deployments should add it; no new image is needed.
+
 ## [1.0.5] - 2026-11-26
 
 - Fixed `postfix_postscreen_active_connections` growing without limit.

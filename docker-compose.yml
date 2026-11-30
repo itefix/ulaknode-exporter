@@ -13,7 +13,9 @@ services:
     volumes:
       # Read-only: the exporter only reads from these volumes, never writes.
       - ulak_logs:/var/log:ro
-      - ulak_mail:/var/mail:ro
+      # nocopy: never let this image's /var/mail ownership be copied onto an
+      # empty mail volume, which would stop ulaknode delivering mail.
+      - ulak_mail:/var/mail:ro,nocopy
     ports:
       - "9101:9101"
     environment:
